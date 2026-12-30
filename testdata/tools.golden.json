@@ -1,0 +1,1985 @@
+[
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": false,
+			"readOnlyHint": true
+		},
+		"description": "Start connecting a new IMAP mailbox. Takes only non-secret details (name, address, servers, usernames), checks the plan's mailbox limit, and returns a link to the Jorvik MCP settings page's Connect a mailbox form filled in with them, where the user enters the password and the connection is tested. Passwords are never accepted here. Nothing is saved until the user submits that form.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "short name for the mailbox, e.g. work: 1-32 lowercase letters, digits, '.', '_' or '-'"
+				},
+				"email": {
+					"type": "string",
+					"description": "the mailbox's email address"
+				},
+				"displayName": {
+					"type": "string",
+					"description": "the sender name shown to recipients, e.g. Jo Bloggs: one line of at most 100 characters"
+				},
+				"imapHost": {
+					"type": "string",
+					"description": "incoming (IMAP) server name, e.g. imap.example.com"
+				},
+				"imapPort": {
+					"type": "integer",
+					"description": "993 (TLS, the default) or 143 (STARTTLS)"
+				},
+				"username": {
+					"type": "string",
+					"description": "username for signing in to the mail server, usually the email address"
+				},
+				"smtpHost": {
+					"type": "string",
+					"description": "outgoing (SMTP) server name, only when it differs from the incoming server"
+				},
+				"smtpPort": {
+					"type": "integer",
+					"description": "outgoing port: 465 (TLS) or 587 (STARTTLS); automatic when omitted"
+				},
+				"smtpUsername": {
+					"type": "string",
+					"description": "outgoing username, only when it differs from the incoming one"
+				}
+			},
+			"required": [
+				"name"
+			],
+			"additionalProperties": false
+		},
+		"name": "add_mailbox",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"description": "link: the user needs to open url; opened: the AI agent opened url for the user; connected: a mailbox with this name is now connected; cancelled: the user chose not to open the page"
+				},
+				"url": {
+					"type": "string",
+					"description": "the Connect a mailbox page, filled in with the details given; the password is entered there"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"status",
+				"url",
+				"message"
+			]
+		},
+		"title": "Connect a mailbox"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": false,
+			"readOnlyHint": true
+		},
+		"description": "Return the download address of an Apple configuration profile that adds a connected mailbox to Apple Mail on a Mac, iPhone or iPad. The profile holds the mailbox's server settings but no password: Mail asks for the password when the profile is installed. Downloading it requires the user to be signed in to their Jorvik account.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "apple_mail_profile",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"alias": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string",
+					"description": "the profile's download address in Jorvik MCP settings; it opens for the signed-in owner of the mailbox"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"id",
+				"alias",
+				"url",
+				"message"
+			]
+		},
+		"title": "Add a mailbox to Apple Mail"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Move messages to the mailbox's archive folder. Up to 100 messages per call.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						],
+						"additionalProperties": false
+					},
+					"description": "message refs, up to 100"
+				}
+			},
+			"required": [
+				"account",
+				"messages"
+			],
+			"additionalProperties": false
+		},
+		"name": "archive_messages",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"destination": {
+					"type": "string"
+				},
+				"moved": {
+					"type": "integer",
+					"description": "messages that existed and were moved"
+				},
+				"newRefs": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references in the destination folder, when the server reports them"
+				},
+				"notFound": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references to messages that no longer exist; nothing was done to them"
+				},
+				"notes": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"destination",
+				"moved"
+			]
+		},
+		"title": "Archive messages"
+	},
+	{
+		"annotations": {
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Save a plain-text draft in the Drafts folder for the user to review and send. Optionally reply to a message (sets the subject and threading headers). Saving a draft never sends it.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"to": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					},
+					"description": "recipients, e.g. Name \u003ca@example.com\u003e; when replying with no recipients, the original's Reply-To or sender"
+				},
+				"cc": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				},
+				"bcc": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				},
+				"subject": {
+					"type": "string",
+					"description": "subject; when replying, defaults to Re: and the original subject"
+				},
+				"body": {
+					"type": "string",
+					"description": "plain-text body"
+				},
+				"inReplyTo": {
+					"type": [
+						"null",
+						"object"
+					],
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"description": "message ref to reply to, for threading",
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"account",
+				"body"
+			],
+			"additionalProperties": false
+		},
+		"name": "create_draft",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"draft": {
+					"type": "object",
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"description": "ref of the saved draft (uid is 0 if the server did not report it)",
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					]
+				},
+				"note": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"draft",
+				"note"
+			]
+		},
+		"title": "Create a draft"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Move messages to Trash. Nothing is permanently deleted; messages already in Trash are left alone. Up to 100 messages per call.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						],
+						"additionalProperties": false
+					},
+					"description": "message refs, up to 100"
+				}
+			},
+			"required": [
+				"account",
+				"messages"
+			],
+			"additionalProperties": false
+		},
+		"name": "delete_messages",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"destination": {
+					"type": "string"
+				},
+				"moved": {
+					"type": "integer",
+					"description": "messages that existed and were moved"
+				},
+				"newRefs": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references in the destination folder, when the server reports them"
+				},
+				"notFound": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references to messages that no longer exist; nothing was done to them"
+				},
+				"notes": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"destination",
+				"moved"
+			]
+		},
+		"title": "Delete messages"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": true,
+			"readOnlyHint": true
+		},
+		"description": "Fetch one message: headers, the text body (HTML converted to text when there is no plain-text part) and the list of attachments. Long bodies are truncated. Does not mark the message as read.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"message": {
+					"type": "object",
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"description": "message ref (folder, uidValidity, uid) exactly as returned in search or conversation results",
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					],
+					"additionalProperties": false
+				},
+				"maxBodyBytes": {
+					"type": "integer",
+					"description": "body size limit in bytes; default 65536, at most 262144"
+				}
+			},
+			"required": [
+				"account",
+				"message"
+			],
+			"additionalProperties": false
+		},
+		"name": "get_message",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"ref": {
+					"type": "object",
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					]
+				},
+				"date": {
+					"type": "string"
+				},
+				"from": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"email"
+						]
+					}
+				},
+				"to": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"email"
+						]
+					}
+				},
+				"cc": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"email"
+						]
+					}
+				},
+				"subject": {
+					"type": "string"
+				},
+				"recipientsOmitted": {
+					"type": "integer",
+					"description": "how many more To and Cc addresses the message has than are listed"
+				},
+				"seen": {
+					"type": "boolean"
+				},
+				"flagged": {
+					"type": "boolean"
+				},
+				"answered": {
+					"type": "boolean"
+				},
+				"draft": {
+					"type": "boolean"
+				},
+				"size": {
+					"type": "integer"
+				},
+				"replyTo": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"email"
+						]
+					}
+				},
+				"messageId": {
+					"type": "string"
+				},
+				"inReplyTo": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				},
+				"references": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				},
+				"body": {
+					"type": "string"
+				},
+				"bodyFormat": {
+					"type": "string",
+					"description": "text, html-as-text, or none"
+				},
+				"truncated": {
+					"type": "boolean",
+					"description": "true if the body was cut at the size limit"
+				},
+				"attachments": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"part": {
+								"type": "string",
+								"description": "MIME part number, e.g. 2 or 1.3"
+							},
+							"filename": {
+								"type": "string"
+							},
+							"contentType": {
+								"type": "string"
+							},
+							"size": {
+								"type": "integer",
+								"description": "encoded size in bytes",
+								"minimum": 0,
+								"maximum": 4294967295
+							}
+						},
+						"required": [
+							"part",
+							"contentType",
+							"size"
+						]
+					}
+				},
+				"attachmentsOmitted": {
+					"type": "integer",
+					"description": "how many more attachments the message has than are listed"
+				}
+			},
+			"required": [
+				"ref",
+				"date",
+				"subject",
+				"seen",
+				"flagged",
+				"size",
+				"body",
+				"bodyFormat"
+			]
+		},
+		"title": "Read a message"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": true,
+			"readOnlyHint": true
+		},
+		"description": "List the messages in the same conversation as a message, oldest first, including the user's replies in the Sent folder.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"message": {
+					"type": "object",
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"description": "message ref (folder, uidValidity, uid) exactly as returned in search results",
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"account",
+				"message"
+			],
+			"additionalProperties": false
+		},
+		"name": "get_thread",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"ref": {
+								"type": "object",
+								"properties": {
+									"folder": {
+										"type": "string"
+									},
+									"uidValidity": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 4294967295
+									},
+									"uid": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 4294967295
+									},
+									"mailbox": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"folder",
+									"uidValidity",
+									"uid"
+								]
+							},
+							"date": {
+								"type": "string"
+							},
+							"from": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"to": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"cc": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"subject": {
+								"type": "string"
+							},
+							"recipientsOmitted": {
+								"type": "integer",
+								"description": "how many more To and Cc addresses the message has than are listed"
+							},
+							"seen": {
+								"type": "boolean"
+							},
+							"flagged": {
+								"type": "boolean"
+							},
+							"answered": {
+								"type": "boolean"
+							},
+							"draft": {
+								"type": "boolean"
+							},
+							"size": {
+								"type": "integer"
+							}
+						},
+						"required": [
+							"ref",
+							"date",
+							"subject",
+							"seen",
+							"flagged",
+							"size"
+						]
+					},
+					"description": "oldest first"
+				}
+			},
+			"required": [
+				"messages"
+			]
+		},
+		"title": "Read a conversation"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": false,
+			"readOnlyHint": true
+		},
+		"description": "List the mailboxes the user has connected, with what this client may do on each (effective permissions = granted scopes ∩ mailbox policy). Use the alias or id as `account` in other tools.",
+		"inputSchema": {
+			"type": "object",
+			"additionalProperties": false
+		},
+		"name": "list_accounts",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"accounts": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"alias": {
+								"type": "string"
+							},
+							"email": {
+								"type": "string"
+							},
+							"displayName": {
+								"type": "string",
+								"description": "the sender name shown to recipients, when the user has set one"
+							},
+							"server": {
+								"type": "string",
+								"description": "IMAP host name"
+							},
+							"permissions": {
+								"type": "object",
+								"properties": {
+									"read": {
+										"type": "boolean"
+									},
+									"organize": {
+										"type": "boolean"
+									},
+									"draft": {
+										"type": "boolean"
+									},
+									"send": {
+										"type": "boolean"
+									}
+								},
+								"description": "what this client may do on this mailbox: granted scopes intersected with the mailbox policy",
+								"required": [
+									"read",
+									"organize",
+									"draft",
+									"send"
+								]
+							},
+							"mailboxPolicy": {
+								"type": "object",
+								"properties": {
+									"read": {
+										"type": "boolean"
+									},
+									"organize": {
+										"type": "boolean"
+									},
+									"draft": {
+										"type": "boolean"
+									},
+									"send": {
+										"type": "boolean"
+									}
+								},
+								"description": "what the mailbox owner allows for any client",
+								"required": [
+									"read",
+									"organize",
+									"draft",
+									"send"
+								]
+							},
+							"problem": {
+								"type": "string",
+								"description": "set when the last connection attempt failed"
+							},
+							"paused": {
+								"type": "boolean",
+								"description": "true when the mailbox is paused: its settings are kept but it can't be used until it is resumed"
+							}
+						},
+						"required": [
+							"id",
+							"alias",
+							"server",
+							"permissions",
+							"mailboxPolicy"
+						]
+					}
+				},
+				"usage": {
+					"type": [
+						"null",
+						"object"
+					],
+					"properties": {
+						"plan": {
+							"type": "string",
+							"description": "the user's Jorvik plan, e.g. free or pro"
+						},
+						"used": {
+							"type": "integer",
+							"description": "tool calls counted this calendar month (UTC), including this one"
+						},
+						"limit": {
+							"type": "integer",
+							"description": "tool calls included per calendar month on this plan"
+						},
+						"resetsAt": {
+							"type": "string",
+							"description": "when the monthly count resets: the start of next month, UTC (RFC 3339)"
+						},
+						"today": {
+							"type": "integer",
+							"description": "tool calls counted today (UTC), including this one"
+						},
+						"dailyLimit": {
+							"type": "integer",
+							"description": "tool calls included per day (UTC) on this plan"
+						}
+					},
+					"description": "the user's Jorvik IMAP usage against their plan, counted per user across all mailboxes",
+					"required": [
+						"plan",
+						"used",
+						"limit",
+						"resetsAt",
+						"today",
+						"dailyLimit"
+					]
+				}
+			},
+			"required": [
+				"accounts"
+			]
+		},
+		"title": "List mail accounts"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": true,
+			"readOnlyHint": true
+		},
+		"description": "List the folders of a mailbox with total and unread counts, and special uses (archive, drafts, sent, trash, junk).",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "list_folders",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"folders": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"specialUse": {
+								"type": "string",
+								"description": "archive, drafts, sent, trash, junk or all, when the server marks the folder"
+							},
+							"messages": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"unseen": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"noSelect": {
+								"type": "boolean",
+								"description": "true for container folders that cannot hold messages"
+							}
+						},
+						"required": [
+							"name",
+							"messages",
+							"unseen"
+						]
+					}
+				}
+			},
+			"required": [
+				"folders"
+			]
+		},
+		"title": "List folders"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": true,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Mark messages read or unread, and flag or unflag them. Up to 100 messages per call.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						],
+						"additionalProperties": false
+					},
+					"description": "message refs, up to 100"
+				},
+				"read": {
+					"type": [
+						"null",
+						"boolean"
+					],
+					"description": "true marks read, false marks unread; omit to leave unchanged"
+				},
+				"flagged": {
+					"type": [
+						"null",
+						"boolean"
+					],
+					"description": "true flags, false unflags; omit to leave unchanged"
+				}
+			},
+			"required": [
+				"account",
+				"messages"
+			],
+			"additionalProperties": false
+		},
+		"name": "mark_messages",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"updated": {
+					"type": "integer",
+					"description": "messages that exist and were updated"
+				},
+				"notFound": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references to messages that no longer exist; nothing was done to them"
+				},
+				"notes": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"updated"
+			]
+		},
+		"title": "Mark messages"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Move messages to another folder. Up to 100 messages per call. Returns the messages' new refs when the server reports them.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						],
+						"additionalProperties": false
+					},
+					"description": "message refs, up to 100"
+				},
+				"destination": {
+					"type": "string",
+					"description": "destination folder name, as listed in the mailbox's folders"
+				}
+			},
+			"required": [
+				"account",
+				"messages",
+				"destination"
+			],
+			"additionalProperties": false
+		},
+		"name": "move_messages",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"destination": {
+					"type": "string"
+				},
+				"moved": {
+					"type": "integer",
+					"description": "messages that existed and were moved"
+				},
+				"newRefs": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references in the destination folder, when the server reports them"
+				},
+				"notFound": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"folder": {
+								"type": "string"
+							},
+							"uidValidity": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"uid": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 4294967295
+							},
+							"mailbox": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"folder",
+							"uidValidity",
+							"uid"
+						]
+					},
+					"description": "references to messages that no longer exist; nothing was done to them"
+				},
+				"notes": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"destination",
+				"moved"
+			]
+		},
+		"title": "Move messages"
+	},
+	{
+		"annotations": {
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false,
+			"readOnlyHint": false
+		},
+		"description": "Pause a connected mailbox: its settings and stored password are kept, but it can't be used until it is resumed. A paused mailbox still counts toward the plan's mailbox limit.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "pause_mailbox",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"alias": {
+					"type": "string"
+				},
+				"paused": {
+					"type": "boolean"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"id",
+				"alias",
+				"paused",
+				"message"
+			]
+		},
+		"title": "Pause a mailbox"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": false,
+			"readOnlyHint": false
+		},
+		"description": "Remove a connected mailbox from Jorvik, deleting its saved settings and password (the email itself isn't touched). The user confirms first: in a form shown by the AI agent, where they can also pause the mailbox instead, or else on the mailbox's settings page, which is returned as a link. Nothing is deleted without that confirmation.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "remove_mailbox",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"description": "removed, paused (the user chose to pause instead), cancelled (nothing changed), or confirm_on_page (nothing changed; the user can remove it at url)"
+				},
+				"id": {
+					"type": "string"
+				},
+				"alias": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string",
+					"description": "the mailbox's page in Jorvik MCP settings, where it can be removed or paused"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"status",
+				"id",
+				"alias",
+				"message"
+			]
+		},
+		"title": "Remove a mailbox"
+	},
+	{
+		"annotations": {
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false,
+			"readOnlyHint": false
+		},
+		"description": "Resume a paused mailbox, so it can be used again with its saved settings.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "resume_mailbox",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"alias": {
+					"type": "string"
+				},
+				"paused": {
+					"type": "boolean"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"id",
+				"alias",
+				"paused",
+				"message"
+			]
+		},
+		"title": "Resume a mailbox"
+	},
+	{
+		"annotations": {
+			"idempotentHint": true,
+			"openWorldHint": true,
+			"readOnlyHint": true
+		},
+		"description": "Search one folder (default INBOX) by sender, recipient, subject, body text, date range and unread/flagged state. Messages in other folders, such as archive or sent, are not found (searchedFolder in the result says which folder was searched). All given criteria must match. Without a since or before date, only the last 90 days are searched (searchedSince in the result says so); give since to search further back. Results are newest first by date; pass nextCursor back as cursor for the next page. Returns envelope summaries with message refs.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"folder": {
+					"type": "string",
+					"description": "folder to search; defaults to INBOX"
+				},
+				"from": {
+					"type": "string",
+					"description": "text in the From header"
+				},
+				"to": {
+					"type": "string",
+					"description": "text in the To header"
+				},
+				"subject": {
+					"type": "string",
+					"description": "text in the subject"
+				},
+				"body": {
+					"type": "string",
+					"description": "text in the message body"
+				},
+				"since": {
+					"type": "string",
+					"description": "only messages received on or after this date (YYYY-MM-DD)"
+				},
+				"before": {
+					"type": "string",
+					"description": "only messages received before this date (YYYY-MM-DD)"
+				},
+				"unread": {
+					"type": "boolean",
+					"description": "only unread messages"
+				},
+				"flagged": {
+					"type": "boolean",
+					"description": "only flagged (starred) messages"
+				},
+				"limit": {
+					"type": "integer",
+					"description": "page size, 1-100; default 20"
+				},
+				"cursor": {
+					"type": "string",
+					"description": "nextCursor from the previous page"
+				}
+			},
+			"required": [
+				"account"
+			],
+			"additionalProperties": false
+		},
+		"name": "search_messages",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"messages": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "object",
+						"properties": {
+							"ref": {
+								"type": "object",
+								"properties": {
+									"folder": {
+										"type": "string"
+									},
+									"uidValidity": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 4294967295
+									},
+									"uid": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 4294967295
+									},
+									"mailbox": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"folder",
+									"uidValidity",
+									"uid"
+								]
+							},
+							"date": {
+								"type": "string"
+							},
+							"from": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"to": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"cc": {
+								"type": [
+									"null",
+									"array"
+								],
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email"
+									]
+								}
+							},
+							"subject": {
+								"type": "string"
+							},
+							"recipientsOmitted": {
+								"type": "integer",
+								"description": "how many more To and Cc addresses the message has than are listed"
+							},
+							"seen": {
+								"type": "boolean"
+							},
+							"flagged": {
+								"type": "boolean"
+							},
+							"answered": {
+								"type": "boolean"
+							},
+							"draft": {
+								"type": "boolean"
+							},
+							"size": {
+								"type": "integer"
+							}
+						},
+						"required": [
+							"ref",
+							"date",
+							"subject",
+							"seen",
+							"flagged",
+							"size"
+						]
+					}
+				},
+				"total": {
+					"type": "integer",
+					"description": "matches across all pages"
+				},
+				"nextCursor": {
+					"type": "string",
+					"description": "pass as cursor to get the next page; absent on the last page"
+				},
+				"searchedFolder": {
+					"type": "string",
+					"description": "the only folder this search covered; a message in another folder is not found"
+				},
+				"searchedSince": {
+					"type": "string",
+					"description": "set when no dates were given: only messages received on or after this date were searched"
+				}
+			},
+			"required": [
+				"messages",
+				"total",
+				"searchedFolder"
+			]
+		},
+		"title": "Search messages"
+	},
+	{
+		"annotations": {
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": true,
+			"readOnlyHint": false
+		},
+		"description": "Send an existing draft from the mailbox's Drafts folder, exactly as saved, then save a copy in Sent and move the draft to Trash. Needs the mailbox's sending switch and the mail.send permission, and the user confirms every send in a form the AI agent shows them, which lists the sender, recipients, subject and attachments. Without that form, or with nobody present to answer it (as in background or scheduled runs), nothing is sent and the draft stays in Drafts. Limited to 20 recipients and 10 MB per message.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"account": {
+					"type": "string",
+					"description": "mailbox alias or id, as listed for the user's connected mailboxes"
+				},
+				"draft": {
+					"type": "object",
+					"properties": {
+						"folder": {
+							"type": "string"
+						},
+						"uidValidity": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"uid": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"mailbox": {
+							"type": "string"
+						}
+					},
+					"description": "ref (folder, uidValidity, uid) of a message in the mailbox's Drafts folder, as returned for a saved draft or in search results",
+					"required": [
+						"folder",
+						"uidValidity",
+						"uid"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"account",
+				"draft"
+			],
+			"additionalProperties": false
+		},
+		"name": "send_draft",
+		"outputSchema": {
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"description": "sent; cancelled (not confirmed; nothing was sent, the draft stays in Drafts); not_sent (the AI agent can't show the confirmation form; nothing was sent, the draft stays in Drafts)"
+				},
+				"recipients": {
+					"type": "integer",
+					"description": "number of distinct recipients the message was sent to"
+				},
+				"sentFolder": {
+					"type": "string",
+					"description": "folder the sent copy was saved in; empty if it couldn't be saved"
+				},
+				"draftMovedToTrash": {
+					"type": "boolean",
+					"description": "true when the draft was moved to Trash after sending"
+				},
+				"notes": {
+					"type": [
+						"null",
+						"array"
+					],
+					"items": {
+						"type": "string"
+					}
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"status",
+				"message"
+			]
+		},
+		"title": "Send a draft"
+	}
+]

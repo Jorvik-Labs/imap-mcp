@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.mail.managed</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>ai.jorvik.imap.mb_0123456789abcdef.mail</string>
+			<key>PayloadUUID</key>
+			<string>69F5153E-62C9-8734-98E0-5A218BA0C590</string>
+			<key>PayloadDisplayName</key>
+			<string>Mail: work</string>
+			<key>PayloadDescription</key>
+			<string>Adds jo@example.com to Mail.</string>
+			<key>PayloadOrganization</key>
+			<string>Jorvik Labs</string>
+			<key>EmailAccountType</key>
+			<string>EmailTypeIMAP</string>
+			<key>EmailAccountDescription</key>
+			<string>work (Jorvik)</string>
+			<key>EmailAddress</key>
+			<string>jo@example.com</string>
+			<key>IncomingMailServerHostName</key>
+			<string>mail.example.com</string>
+			<key>IncomingMailServerPortNumber</key>
+			<integer>993</integer>
+			<key>IncomingMailServerUseSSL</key>
+			<true/>
+			<key>IncomingMailServerUsername</key>
+			<string>jo@example.com</string>
+			<key>IncomingMailServerAuthentication</key>
+			<string>EmailAuthPassword</string>
+			<key>OutgoingMailServerHostName</key>
+			<string>mail.example.com</string>
+			<key>OutgoingMailServerPortNumber</key>
+			<integer>465</integer>
+			<key>OutgoingMailServerUseSSL</key>
+			<true/>
+			<key>OutgoingMailServerUsername</key>
+			<string>jo@example.com</string>
+			<key>OutgoingMailServerAuthentication</key>
+			<string>EmailAuthPassword</string>
+			<key>OutgoingPasswordSameAsIncomingPassword</key>
+			<true/>
+		</dict>
+	</array>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadIdentifier</key>
+	<string>ai.jorvik.imap.mb_0123456789abcdef</string>
+	<key>PayloadUUID</key>
+	<string>B36ED225-6907-8EE1-936C-D1FC1215460D</string>
+	<key>PayloadDisplayName</key>
+	<string>Jorvik IMAP: work</string>
+	<key>PayloadDescription</key>
+	<string>Adds the jo@example.com mailbox to Apple Mail. Mail asks for the mailbox&#39;s password when you install it and keeps it in your Keychain. The password isn&#39;t part of this profile.</string>
+	<key>PayloadOrganization</key>
+	<string>Jorvik Labs</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+</dict>
+</plist>
